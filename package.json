@@ -1,0 +1,19 @@
+{
+  "name": "mouhaddir-ekauto",
+  "version": "1.0.0",
+  "description": "MOUHADDIR EKAUTO — Standalone mobile auto parts catalog (PWA + Capacitor Android APK)",
+  "private": true,
+  "scripts": {
+    "prepare:www": "node -e \"const fs=require('fs'),path=require('path');fs.mkdirSync('www/assets/icons',{recursive:true});for(const f of ['index.html','styles.css','app.js','storage.js','supabase-config.js','manifest.json','sw.js']){if(fs.existsSync(f))fs.copyFileSync(f,path.join('www',f));}for(const i of fs.readdirSync('assets/icons')){fs.copyFileSync(path.join('assets/icons',i),path.join('www/assets/icons',i));}\"",
+    "cap:add": "npx cap add android",
+    "cap:sync": "npm run prepare:www && npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

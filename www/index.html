@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MOUHADDIR EKAUTO" />
+  <meta name="description" content="Catalogue mobile autonome des pièces auto pour l'équipe commerciale." />
+  <title>MOUHADDIR EKAUTO</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/app-icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Compact Top Header (NO BL / Stock / Clients / Relevé / Facturation nav bar) -->
+    <header class="top-header">
+      <div class="container header-inner">
+        <div class="brand-wrap">
+          <div class="brand-logo" aria-hidden="true">
+            <img src="./assets/icons/app-icon.svg" alt="" width="38" height="38" />
+          </div>
+          <div class="brand-text">
+            <h1 class="shop-name">MOUHADDIR EKAUTO</h1>
+            <p class="shop-subtitle">Catalogue Pièces Auto — Mobile &amp; Tablette</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="install-pwa-btn" class="btn install-btn hidden" type="button" title="Installer l'application">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4" />
+              <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+            </svg>
+            <span class="install-label">Installer</span>
+          </button>
+
+          <button id="open-cloud-btn" class="sync-pill" type="button" title="Stockage & Synchronisation Cloud (Supabase / IndexedDB)">
+            <span class="sync-dot"></span>
+            <span id="sync-status-label" class="sync-label">Local (IndexedDB)</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Search & Cascading Filters -->
+    <section class="search-section" aria-label="Recherche et filtres">
+      <div class="container">
+        <div class="search-bar-row">
+          <div class="search-input-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="search-input"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Référence OEM/Équiv, nom, véhicule ou marque..."
+            />
+            <button id="clear-search-btn" class="clear-search hidden" type="button" aria-label="Effacer la recherche">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <button
+            id="mobile-filters-toggle-btn"
+            class="mobile-filters-toggle-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="filter-cascade-bar"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            <span>Filtres</span>
+          </button>
+
+          <div class="view-toggle" role="group" aria-label="Mode d'affichage">
+            <button id="view-grid-btn" class="view-btn active" type="button" title="Vue Grille">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+            </button>
+            <button id="view-list-btn" class="view-btn" type="button" title="Vue Liste">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <circle cx="4" cy="6" r="1"></circle>
+                <circle cx="4" cy="12" r="1"></circle>
+                <circle cx="4" cy="18" r="1"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Dropdowns: Catégorie, Marque, Modèle, Année -->
+        <div id="filter-cascade-bar" class="vehicle-cascade-bar" aria-label="Filtres catalogue">
+          <div class="cascade-field">
+            <label for="category-select">Catégorie</label>
+            <select id="category-select">
+              <option value="all">Toutes catégories</option>
+            </select>
+          </div>
+          <div class="cascade-field">
+            <label for="make-select">Marque</label>
+            <select id="make-select">
+              <option value="all">Toutes marques</option>
+            </select>
+          </div>
+          <div class="cascade-field">
+            <label for="model-select">Modèle</label>
+            <select id="model-select" disabled>
+              <option value="all">Tous modèles</option>
+            </select>
+          </div>
+          <div class="cascade-field">
+            <label for="year-select">Année</label>
+            <select id="year-select" disabled>
+              <option value="all">Toutes années</option>
+            </select>
+          </div>
+          <button id="clear-filters-btn" class="btn btn-sm cascade-clear-btn" type="button">
+            Réinitialiser
+          </button>
+        </div>
+
+        <!-- Results Status Bar & Primary Add Action -->
+        <div class="results-meta">
+          <div id="results-count" class="results-count"><strong>0</strong> référence</div>
+          <div class="results-meta-actions">
+            <button id="new-product-btn" class="btn btn-accent btn-sm" type="button">
+              + Nouvelle référence
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Catalog Grid -->
+    <main class="container main-content">
+      <div id="catalog-grid" class="catalog-grid"></div>
+
+      <!-- Empty State (Initial state: 0 products, 0 images) -->
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h3 id="empty-title">Votre catalogue est vide</h3>
+        <p id="empty-desc">
+          Aucune référence ni photo n'a été importée. Ajoutez vos produits manuellement pour démarrer votre catalogue commercial.
+        </p>
+        <div class="empty-actions">
+          <button id="empty-add-btn" class="btn btn-accent" type="button">+ Nouvelle référence</button>
+          <button id="empty-reset-btn" class="btn btn-outline hidden" type="button">Afficher tout</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Floating Action Button -->
+    <button id="fab-add-btn" class="fab-add" type="button" title="+ Nouvelle référence" aria-label="Nouvelle référence">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Hidden Quick Photo Input (used by "Ajouter une photo" button on cards) -->
+  <input id="quick-photo-input" type="file" accept="image/*" class="hidden" />
+
+  <!-- Add / Edit Product Modal -->
+  <div id="product-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="product-modal-title">+ Nouvelle référence</h2>
+        <button id="product-modal-close" class="modal-close" type="button" aria-label="Fermer">×</button>
+      </div>
+      <form id="product-form">
+        <div class="modal-body">
+          <div class="photo-upload-box">
+            <div id="modal-photo-preview" class="photo-preview">
+              <span>Aucune photo</span>
+            </div>
+            <div class="photo-upload-actions">
+              <strong style="font-size:0.84rem;color:var(--navy);">Photo du produit</strong>
+              <div class="photo-upload-btns">
+                <label class="btn btn-outline btn-sm" for="form-photo-input">
+                  📷 Choisir / Prendre photo
+                </label>
+                <button id="remove-photo-btn" class="btn btn-danger-outline btn-sm hidden" type="button">
+                  Retirer
+                </button>
+              </div>
+              <input id="form-photo-input" type="file" accept="image/*" class="hidden" />
+              <span class="form-hint">Compression auto pour affichage rapide sur mobile.</span>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="f-reference">Référence OEM / Principale *</label>
+              <input id="f-reference" type="text" required placeholder="Ex: 05P1234" />
+            </div>
+
+            <div class="form-field">
+              <label for="f-price">Prix (DH) *</label>
+              <input id="f-price" type="number" step="0.01" min="0" required placeholder="Ex: 240.00" />
+            </div>
+
+            <div class="form-field full">
+              <label for="f-name">Désignation / Nom du produit *</label>
+              <input id="f-name" type="text" required placeholder="Ex: Plaquette de frein avant" />
+            </div>
+
+            <div class="form-field">
+              <label for="f-brand">Marque (Badge)</label>
+              <input id="f-brand" type="text" list="brands-datalist" placeholder="Ex: BOSCH, VALEO, LPR..." />
+              <datalist id="brands-datalist"></datalist>
+            </div>
+
+            <div class="form-field">
+              <label for="f-category">Catégorie</label>
+              <input id="f-category" type="text" list="categories-datalist" placeholder="Ex: Freinage, Filtration..." />
+              <datalist id="categories-datalist"></datalist>
+            </div>
+
+            <div class="form-field full">
+              <label for="f-equiv">Références Équivalentes (Équiv)</label>
+              <input id="f-equiv" type="text" placeholder="Ex: 7701208422, FDB1617, GDB1550" />
+            </div>
+
+            <div class="form-field">
+              <label for="f-veh-make">Véhicule — Marque</label>
+              <input id="f-veh-make" type="text" list="makes-datalist" placeholder="Ex: Renault, Dacia, Peugeot" />
+              <datalist id="makes-datalist"></datalist>
+            </div>
+
+            <div class="form-field">
+              <label for="f-veh-model">Véhicule — Modèle</label>
+              <input id="f-veh-model" type="text" list="models-datalist" placeholder="Ex: Clio 4, Logan, 208" />
+              <datalist id="models-datalist"></datalist>
+            </div>
+
+            <div class="form-field">
+              <label for="f-veh-years">Année(s)</label>
+              <input id="f-veh-years" type="text" placeholder="Ex: 2012-2019" />
+            </div>
+
+            <div class="form-field">
+              <label for="f-notes">Note rapide (optionnel)</label>
+              <input id="f-notes" type="text" placeholder="Ex: Avant, 4 trous, ventilé..." />
+            </div>
+
+            <div class="form-field full">
+              <label for="f-vehicles">Véhicules compatibles (texte libre)</label>
+              <textarea id="f-vehicles" rows="2" placeholder="Ex: Renault Clio 4 (2012-2019), Dacia Sandero II (2013+)"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="product-cancel-btn" class="btn btn-outline" type="button">Annuler</button>
+          <button id="product-save-btn" class="btn btn-accent" type="submit">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Image Zoom Modal -->
+  <div id="zoom-modal" class="zoom-backdrop hidden" role="dialog" aria-modal="true" aria-label="Zoom photo produit">
+    <div class="zoom-topbar">
+      <div class="zoom-title-wrap">
+        <p id="zoom-title" class="zoom-title"></p>
+        <p id="zoom-sub" class="zoom-sub"></p>
+      </div>
+      <button id="zoom-close-btn" class="modal-close" type="button" aria-label="Fermer le zoom">×</button>
+    </div>
+    <div class="zoom-img-wrap">
+      <img id="zoom-img" src="" alt="Zoom produit" />
+    </div>
+    <div id="zoom-price-footer" class="zoom-footer"></div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="delete-modal-title">Supprimer cette référence ?</h2>
+        <button id="delete-modal-close" class="modal-close" type="button" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;color:var(--text-muted);font-size:0.92rem;">
+          Voulez-vous vraiment supprimer <strong id="delete-target-label" style="color:var(--navy);"></strong> du catalogue ?
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="delete-cancel-btn" class="btn btn-outline" type="button">Annuler</button>
+        <button id="delete-confirm-btn" class="btn btn-danger" type="button">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Storage & Supabase Cloud Sync Modal -->
+  <div id="cloud-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="cloud-modal-title">Stockage &amp; Synchronisation</h2>
+        <button id="cloud-modal-close" class="modal-close" type="button" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-callout">
+          <strong>Mode hors-ligne actif (IndexedDB) :</strong> Vos données sont enregistrées dans une base locale isolée (<code>commercial_catalog_db</code>). Pour partager ce catalogue entre plusieurs téléphones/tablettes via Supabase, exécutez <code>supabase_commercial_catalog.sql</code> puis renseignez les clés ci-dessous. <strong>Aucune table existante (<code>store_data.db</code> / <code>b2b_catalog</code>) n'est touchée.</strong>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="cfg-url">Supabase Project URL (optionnel)</label>
+            <input id="cfg-url" type="url" placeholder="https://votre-projet.supabase.co" />
+          </div>
+          <div class="form-field full">
+            <label for="cfg-key">Supabase Anon / Publishable Key (optionnel)</label>
+            <input id="cfg-key" type="text" placeholder="sb_publishable_... ou eyJ..." />
+          </div>
+          <div class="form-field">
+            <label for="cfg-table">Nom de la table dédiée</label>
+            <input id="cfg-table" type="text" value="commercial_catalog" />
+          </div>
+          <div class="form-field">
+            <label for="cfg-bucket">Nom du bucket photos</label>
+            <input id="cfg-bucket" type="text" value="commercial_catalog_images" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cloud-clear-btn" class="btn btn-danger-outline" type="button">Rester 100% local</button>
+        <button id="cloud-sync-now-btn" class="btn btn-outline" type="button">🔄 Synchroniser</button>
+        <button id="cloud-save-btn" class="btn btn-primary" type="button">Enregistrer config</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="./supabase-config.js"></script>
+  <script src="./storage.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
